@@ -2,24 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BookingStatus;
+use App\Models\Booking;
+use App\Models\Property;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Admin',
+            'email' => 'admin@example.com'
+        ]);
+        $user = User::factory()->create([
+            'name' => 'Client',
+            'email' => 'client@example.com'
+        ]);
+
+        $properties = Property::factory()->count(12)->create();
+
+        foreach ($properties->take(4) as $property) {
+            Booking::factory()->for($user)->for($property)->create();
+        }
+
+        Booking::factory()->for($user)->for($properties->last())->create([
+            'status' => BookingStatus::Cancelled,
         ]);
     }
 }
