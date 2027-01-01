@@ -3,11 +3,13 @@
 namespace Database\Factories;
 
 use App\Enums\BookingStatus;
+use App\Models\Booking;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
+/** @extends Factory<Booking> */
 class BookingFactory extends Factory
 {
     public function definition(): array
@@ -22,7 +24,7 @@ class BookingFactory extends Factory
             'total_price' => function (array $attributes) {
                 $nights = Carbon::parse($attributes['start_date'])->diffInDays($attributes['end_date']);
 
-                return $nights * Property::find($attributes['property_id'])->price_per_night;
+                return $nights * (float) Property::whereKey($attributes['property_id'])->value('price_per_night');
             },
             'status' => BookingStatus::Confirmed,
         ];

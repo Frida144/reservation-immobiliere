@@ -21,28 +21,30 @@ class BookingService
     public function calculateTotal(Property $property, CarbonInterface $start, CarbonInterface $end): float
     {
         $nights = (int) $start->diffInDays($end);
+
         return round($nights * (float) $property->price_per_night, 2);
     }
 
     // Création d'une réservation
     public function create(User $user, Property $property, CarbonInterface $start, CarbonInterface $end): Booking
     {
-        if($start->lt(today())) {
-            throw validationException::withMessages(['start_date' => 'La date de début ne peut pas être dans le passé.']);
+        if ($start->lt(today())) {
+            throw ValidationException::withMessages(['start_date' => 'La date de début ne peut pas être dans le passé.']);
         }
-       if($end->lte($start)) {
-            throw validationException::withMessages(['end_date' => 'La date de fin doit être postérieure à la date de début.']);
-       }
-       if(!$this->isAvailable($property, $start, $end)) {
-            throw validationException::withMessages(['start_date' => 'la propriété n\'est pas disponible pour les dates sélectionnées.']);
-       }
-       return $property->bookings()->create([
+        if ($end->lte($start)) {
+            throw ValidationException::withMessages(['end_date' => 'La date de fin doit être postérieure à la date de début.']);
+        }
+        if (! $this->isAvailable($property, $start, $end)) {
+            throw ValidationException::withMessages(['start_date' => 'la propriété n\'est pas disponible pour les dates sélectionnées.']);
+        }
+
+        return $property->bookings()->create([
             'user_id' => $user->id,
             'property_id' => $property->id,
             'start_date' => $start,
             'end_date' => $end,
             'total_price' => ($this->calculateTotal($property, $start, $end)),
             'status' => BookingStatus::Pending,
-           ]);
+        ]);
     }
 }

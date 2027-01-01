@@ -14,11 +14,11 @@ class DatabaseSeeder extends Seeder
     {
         User::factory()->create([
             'name' => 'Admin',
-            'email' => 'admin@example.com'
+            'email' => 'admin@example.com',
         ]);
         $user = User::factory()->create([
             'name' => 'Client',
-            'email' => 'client@example.com'
+            'email' => 'client@example.com',
         ]);
 
         $properties = Property::factory()->count(12)->create();

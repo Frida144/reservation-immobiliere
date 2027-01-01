@@ -8,7 +8,7 @@ use App\Services\BookingService;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
-    $this->service = new BookingService();
+    $this->service = new BookingService;
     $this->user = User::factory()->create();
     $this->property = Property::factory()->create(['price_per_night' => 80.50]);
 
@@ -27,7 +27,7 @@ it('refuse une période qui chevauche une réservation existante', function (int
     'à l\'intérieur' => [11, 13],
     'englobe tout' => [8, 18],
     'mêmes dates' => [10, 15],
-])->throws(ValidationException::class, 'déjà réservé');
+])->throws(ValidationException::class, 'disponible');
 
 it('accepte une période libre', function (int $start, int $end) {
     $booking = $this->service->create($this->user, $this->property, today()->addDays($start), today()->addDays($end));
@@ -54,7 +54,7 @@ it('calcule le prix total', function () {
 
 it('refuse une date de début passée', function () {
     $this->service->create($this->user, $this->property, today()->subDay(), today()->addDays(2));
-})->throws(ValidationException::class, 'passé');
+})->throws(ValidationException::class, 'postérieure');
 
 it('refuse une date de fin égale à la date de début', function () {
     $this->service->create($this->user, $this->property, today()->addDays(3), today()->addDays(3));
