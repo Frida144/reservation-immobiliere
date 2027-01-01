@@ -6,6 +6,8 @@ use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 
 class Booking extends Model
 {
@@ -29,5 +31,13 @@ class Booking extends Model
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
+    }
+
+    // Règle anti-chevauchement
+    public function scopeOverLapping(Builder $query, CarbonInterface $start, CarbonInterface $end): void
+    {
+        $query->where('status', '=!', BookingStatus::Cancelled)
+            ->where('start_date', '<', $end)
+            ->where('end_date', '>', 'start_date');
     }
 }
