@@ -36,8 +36,8 @@ class Booking extends Model
     // Règle anti-chevauchement
     public function scopeOverLapping(Builder $query, CarbonInterface $start, CarbonInterface $end): void
     {
-        $query->where('status', '=!', BookingStatus::Cancelled)
+        $query->where('status', '!=', BookingStatus::Cancelled)
             ->where('start_date', '<', $end)
-            ->where('end_date', '>', 'start_date');
+            ->where('end_date', '>', $start);
     }
 }
