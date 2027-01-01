@@ -54,8 +54,8 @@ it('calcule le prix total', function () {
 
 it('refuse une date de début passée', function () {
     $this->service->create($this->user, $this->property, today()->subDay(), today()->addDays(2));
-})->throws(ValidationException::class, 'postérieure');
+})->throws(ValidationException::class, 'passé');
 
 it('refuse une date de fin égale à la date de début', function () {
     $this->service->create($this->user, $this->property, today()->addDays(3), today()->addDays(3));
-})->throws(ValidationException::class, 'après');
+})->throws(ValidationException::class, 'postérieure');
