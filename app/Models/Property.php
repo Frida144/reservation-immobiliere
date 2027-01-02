@@ -6,6 +6,8 @@ use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 
 class Property extends Model
 {
@@ -26,5 +28,13 @@ class Property extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    /** @param Builder<Property> $query */
+    public function scopeAvailable(Builder $query, CarbonInterface $start, CarbonInterface $end): void
+    {
+        $query->whereDoesntHave('bookings', function (Builder $query) use ($start, $end) {
+            $query->overlapping($start, $end);
+        });
     }
 }

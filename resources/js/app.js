@@ -1,5 +1,1 @@
-import Alpine from 'alpinejs';
-
-window.Alpine = Alpine;
-
-Alpine.start();
+// Alpine est chargé par Livewire (voir @livewireScripts dans le layout).
