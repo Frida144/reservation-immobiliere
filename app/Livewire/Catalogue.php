@@ -17,7 +17,9 @@ class Catalogue extends Component
     use WithPagination;
 
     public string $search = '';
+
     public string $startDate = '';
+
     public string $endDate = '';
 
     /** @return array<string, list<string>> */
@@ -28,6 +30,7 @@ class Catalogue extends Component
             'endDate' => ['required', 'date_format:Y-m-d', 'after:startDate'],
         ];
     }
+
     /** @return array<string, string> */
     protected function messages(): array
     {
@@ -36,6 +39,7 @@ class Catalogue extends Component
             'endDate.*' => 'La date de départ doit être postérieure à la date d\'arrivée.',
         ];
     }
+
     // Appelée par Livewire à chaque changement de filtre
     public function updated(): void
     {
@@ -46,13 +50,15 @@ class Catalogue extends Component
             $this->validate();
         }
     }
+
     public function resetFilters(): void
     {
         $this->reset(['search', 'startDate', 'endDate']);
         $this->resetPage();
         $this->resetValidation();
     }
-    public function render(): view
+
+    public function render(): View
     {
         $properties = Property::query()
             ->when($this->search !== '', function (Builder $query) {
@@ -70,8 +76,9 @@ class Catalogue extends Component
 
         return view('livewire.catalogue', ['properties' => $properties]);
     }
+
     public function hasValidPeriod(): bool
     {
-        return validator::make($this->only(['startDate', 'endDate']), $this->rules())->passes();
+        return Validator::make($this->only(['startDate', 'endDate']), $this->rules())->passes();
     }
 }
